@@ -25,7 +25,7 @@ Groovy is a drum tutorial web application that helps drummers learn by creating 
 - npm - Lockfile present (`package-lock.json`)
 ## Frameworks
 - React 18.3.1 - UI framework and component library
-- React Router DOM 7.12.0 - Client-side routing
+- React Router DOM - Client-side routing
 - React DOM 18.3.1 - React rendering engine
 - Radix UI (multiple components) - Unstyled, accessible primitives
 - Tailwind CSS 4.1.18 - Utility-first CSS framework
@@ -41,14 +41,14 @@ Groovy is a drum tutorial web application that helps drummers learn by creating 
 - TypeScript 5.6.2 - Compilation via `tsc -b`
 - rollup-plugin-visualizer 6.0.5 - Bundle analysis (stats.html)
 - ESLint 9.17.0 - Linting
-- jspdf 4.0.0 - PDF generation (dynamically imported)
+- jspdf - PDF generation (dynamically imported)
 - midi-writer-js 3.1.1 - MIDI file export (dynamically imported)
 - qrcode 1.5.4 - QR code generation (dynamically imported)
 - qrcode.react 4.2.0 - React QR code component
 - @breezystack/lamejs 1.2.7 - MP3 encoding (dynamically imported)
 - abcjs 6.6.0 - ABC notation rendering
-- zod 4.3.5 - Schema validation and parsing
-- dompurify 3.3.1 - HTML sanitization
+- zod - Schema validation and parsing
+- dompurify - HTML sanitization
 - lucide-react 0.562.0 - Icon library
 ## Key Dependencies
 - React ecosystem - Core UI framework
@@ -88,8 +88,8 @@ Groovy is a drum tutorial web application that helps drummers learn by creating 
 - camelCase for hooks: `useGrooveEngine.ts`, `useMIDIInput.ts`, `useMIDITracking.ts`
 - SCREAMING_SNAKE_CASE for constants: `DEFAULT_MIDI_CONFIG`, `MAX_MEASURES`, `FAKE_MIDI_DEVICE_ID`
 - `.test.ts` or `.test.tsx` suffix for test files: `PerformanceTracker.test.ts`, `MIDIDrumMapping.test.ts`
-- camelCase for all function names (including React components that are functions): `createEmptyNotesRecord()`, `getVoiceFromNote()`, `loadMIDIConfig()`
-- Private class methods prefix with underscore: `buildMIDIToVoiceMap()`, `buildOffsetGrid()`
+- camelCase for function names, except React components: `createEmptyNotesRecord()`, `getVoiceFromNote()`, `loadMIDIConfig()`
+- Private class methods use camelCase with no underscore: `buildMIDIToVoiceMap()`, `buildOffsetGrid()`
 - Boolean variables prefix with `is` or `has`: `isPlaying`, `hasError`, `isEnabled()`
 - Callback handlers suffix with Handler: `setNoteOnHandler()`, `setControlChangeHandler()`
 - PascalCase for all types and interfaces: `DrumVoice`, `MIDIDeviceInfo`, `GrooveData`, `HitAnalysis`
@@ -101,13 +101,12 @@ Groovy is a drum tutorial web application that helps drummers learn by creating 
 ## Code Style
 - Prettier configured implicitly (no `.prettierrc` file found, using defaults)
 - 2-space indentation (inferred from codebase)
-- Semicolons required (TypeScript strict mode enforces)
+- Use semicolons
 - Single quotes in most cases, double quotes for JSX attributes
 - Line length appears to be ~100 characters (files don't exceed this significantly)
 - ESLint with `@eslint/js` and `typescript-eslint`
 - React plugin with hooks recommended rules: `eslint-plugin-react-hooks`, `eslint-plugin-react-refresh`
 - TypeScript strict mode enabled: `strict: true`, `noUnusedLocals: true`, `noUnusedParameters: true`
-- File configuration: `.eslintignore` covers `dist`, `node_modules`, `.vite`
 - Named exports preferred for utility functions and classes: `export function loadMIDIConfig()`, `export class DrumSynth`
 - Export objects for namespaced functionality: `export const ABCTranscoder = { ... }`
 - Default exports for React components: `export default function HomePage()`
@@ -133,7 +132,6 @@ Groovy is a drum tutorial web application that helps drummers learn by creating 
 - Non-obvious algorithms: Swing offset calculation in `GrooveEngine.ts` includes explanation
 - Avoid redundant comments: If code is clear, no comment needed
 - TODO/FIXME comments mark known issues (use sparingly, prefer issues on GitHub)
-- Function documentation includes:
 - Interface/Type documentation explains intent: `/** MIDI device information */`
 - No parameter type tags needed (TypeScript already has types): Use JSDoc for intent only
 ## Function Design
@@ -150,14 +148,13 @@ Groovy is a drum tutorial web application that helps drummers learn by creating 
 - Return empty arrays not `null` for collections: `loadPatterns()` returns `CustomPattern[]`
 ## Module Design
 - Each module exports what it "owns": `MIDIDrumMapping.ts` exports the mapping, not the voices
-- Avoid re-exporting everything: `src/core/index.ts` is the only barrel file, re-exports key items
+- Avoid re-exporting everything: the only barrel files are `src/core/index.ts` and `src/core/exporters/index.ts`
 - Class instances as singletons: `export const performanceTracker = new PerformanceTracker()`
 - Core modules are framework-agnostic: No React imports in `src/core/`, `src/midi/`, `src/utils/`
-- Only `src/core/index.ts` acts as a barrel file
 - Pattern: Re-export all public classes, functions, and types from module subdirectories
 - Imports use barrel file: `import { GrooveEngine, DrumSynth } from '../core'`
 ## React Component Conventions
-- Hooks imported from `src/hooks/`: `import { useGrooveEngine, useMIDIInput } from '../hooks'`
+- Import each hook from its own file, because `src/hooks/` has no barrel file: `import { useGrooveEngine } from '../hooks/useGrooveEngine'`
 - Each hook is a separate file: `useGrooveEngine.ts`, `useMIDITracking.ts`, `useMIDIInput.ts`
 - Hooks return objects with state and callbacks: `{ config, updateConfig, devices, isConnected }`
 - Event handlers inline in component: `onTempoChange={(tempo) => setTempo(tempo)}`
@@ -168,9 +165,6 @@ Groovy is a drum tutorial web application that helps drummers learn by creating 
 
 ## Architecture
 
-## System Overview
-```text
-```
 ## Component Responsibilities
 | Component | Responsibility | File |
 |-----------|----------------|------|
@@ -224,12 +218,6 @@ Groovy is a drum tutorial web application that helps drummers learn by creating 
 - Depends on: browser localStorage API, Zod (validation)
 - Used by: Components, hooks, core engine
 ## Data Flow
-### Primary Request Path: User plays groove with MIDI device
-### Groove Playback Loop
-```
-```
-### Groove Sharing via URL
-### MIDI Performance Tracking (Spec #264)
 - Groove state: React component state (ProductionPage) + GrooveEngine internal state
 - Playback position: Managed by GrooveEngine, synced via `useGrooveEngine` hook
 - MIDI config: localStorage via `midiStorage` utility, also in React state
@@ -276,24 +264,14 @@ Groovy is a drum tutorial web application that helps drummers learn by creating 
 - **Global state:** `GrooveEngine` instance stored in `useGrooveEngine` ref (singleton per app instance). `performanceTracker` singleton exported from `PerformanceTracker.ts`. MIDI services (MIDIAccess, MIDIHandler) singletons in `src/midi/` modules.
 - **Circular imports:** Minimal risk due to hook-based architecture. Core modules (`src/core/`) don't import from `src/hooks/` or `src/components/`.
 - **Audio timing:** GrooveEngine uses `performance.now()` for scheduling (matches MIDI event timestamps). Web Audio API uses audio context time for synthesis.
-- **MIDI latency:** System audio latency (~950ms) compensated via `latencyStorage` config, applied transparently to all hits.
+- **MIDI latency:** System audio latency compensated via `latencyStorage` config, applied transparently to all hits.
 - **Event loop scheduling:** 150ms schedule-ahead window to prevent audio glitches. RAF-based visual updates (30-60 FPS) separate from precise audio scheduling.
 ## Anti-Patterns
 ### Mutating Groove State Directly
-```typescript
-```
 ### Calling React Hooks from MIDI Handlers
-```typescript
-```
 ### Storing Complex State in localStorage as JSON Strings
-```typescript
-```
 ### Hardcoding MIDI Note Numbers
-```typescript
-```
 ### Blocking the Audio Thread
-```typescript
-```
 ## Error Handling
 - **MIDI initialization failures:** Log error, continue with MIDI disabled. User can re-enable in settings.
 - **Sample loading failures:** Load what's available. Log missing samples. App plays with available sounds.
@@ -301,4 +279,3 @@ Groovy is a drum tutorial web application that helps drummers learn by creating 
 - **URL decode failures:** Show "Invalid groove URL" toast. Offer to start fresh.
 - **Zod validation failures:** Log validation error with field details. Use sensible defaults.
 - **Web Audio context errors:** Log `processorerror` events. Allow recovery via context resume.
-## Cross-Cutting Concerns
